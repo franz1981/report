@@ -40,6 +40,9 @@ export const diffPercentileAccessors = [
    { name: "90.0", accessor: v => v.percentileResponseTime['90.0'] - v.percentileResponseTime['50.0'] },
    { name: "99.0", accessor: v => v.percentileResponseTime['99.0'] - v.percentileResponseTime['90.0'] },
    { name: "99.9", accessor: v => v.percentileResponseTime['99.9'] - v.percentileResponseTime['99.0'] },
+   { name: "99.99", accessor: v => v.percentileResponseTime['99.99'] - v.percentileResponseTime['99.9'] },
+   { name: "99.999", accessor: v => v.percentileResponseTime['99.999'] - v.percentileResponseTime['99.99'] },
+   { name: "max", accessor: v => v.maxResponseTime - v.percentileResponseTime['99.999'] },
 ]
 
 const statAccessors = [
@@ -62,6 +65,9 @@ function tooltipContent(payload) {
    if (byStat['p90.0']) Object.entries(byStat['p90.0']).forEach(([runId, item]) => item.value += byStat['p50.0'][runId].value)
    if (byStat['p99.0']) Object.entries(byStat['p99.0']).forEach(([runId, item]) => item.value += byStat['p90.0'][runId].value)
    if (byStat['p99.9']) Object.entries(byStat['p99.9']).forEach(([runId, item]) => item.value += byStat['p99.0'][runId].value)
+   if (byStat['p99.99']) Object.entries(byStat['p99.99']).forEach(([runId, item]) => item.value += byStat['p99.9'][runId].value)
+   if (byStat['p99.999']) Object.entries(byStat['p99.999']).forEach(([runId, item]) => item.value += byStat['p99.99'][runId].value)
+   if (byStat['pmax']) Object.entries(byStat['pmax']).forEach(([runId, item]) => item.value += byStat['p99.999'][runId].value)
    return (
       <div className="recharts-default-tooltip" style={{ background: "white", border: "1px solid black" }}>
          <table id="toolTip">
@@ -131,8 +137,8 @@ export default () => {
          {
             Object.entries(table).map(([forkMetric, perChart]) => {
                const maxResponseTimes = perChart.map(v => {
-                  // We need to sum the diffs of percentiles to get actual p99.9 value
-                  return v[v.runId + ".99.9"] + v[v.runId + ".99.0"] + v[v.runId + ".90.0"] + v[v.runId + ".50.0"]
+                  // We need to sum the diffs of percentiles to get actual max value
+                  return v[v.runId + ".max"] + v[v.runId + ".99.999"] + v[v.runId + ".99.99"] + v[v.runId + ".99.9"] + v[v.runId + ".99.0"] + v[v.runId + ".90.0"] + v[v.runId + ".50.0"]
                }).sort((a, b) => a - b)
                // We need to use functional range to reduce the domain below dataMax
                const responseTimeDomain = [0, dataMax => maxResponseTimes[Math.floor(maxResponseTimes.length * 0.8)] * 2]

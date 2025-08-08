@@ -1,4 +1,7 @@
 export const percentileAccessors = [
+   { name: "max", accessor: v => v.maxResponseTime },
+   { name: "99.999", accessor: v => v.percentileResponseTime['99.999'] },
+   { name: "99.99", accessor: v => v.percentileResponseTime['99.99'] },
    { name: "99.9", accessor: v => v.percentileResponseTime['99.9'] },
    { name: "99.0", accessor: v => v.percentileResponseTime['99.0'] },
    { name: "90.0", accessor: v => v.percentileResponseTime['90.0'] },
@@ -22,3 +25,4 @@ export const codeAccessors = [
    { name: "4xx", accessor: v => v.extensions.http.status_4xx},
    { name: "5xx", accessor: v => v.extensions.http.status_5xx}
 ]
+
